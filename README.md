@@ -8,13 +8,14 @@
 
 Есть два варианта:
 
-- **Графический интерфейс (tkinter)** в стиле GitHub Video Vault — основной: поля для Client ID и ключа (Client Secret), кнопка «Вставить ключ из буфера», список подписок, whitelist, пробный прогон, журнал и прогресс.
+- **Графический интерфейс (tkinter)** в стиле GitHub Video Vault — основной: поля для Client ID и ключа (Client Secret), кнопка «Вставить ключ из буфера», список подписок, whitelist, пробный прогон, журнал и прогресс. Для Windows есть готовый `sc-unfollow.exe`, не требующий установленного Python.
 - **Консольный CLI на Node.js** — лёгкая альтернатива для терминала.
 
 ## Требования
 
 - Аккаунт SoundCloud с подпиской **Artist Pro** и зарегистрированное приложение
-- Для GUI: Python 3.10+ с tkinter (на Windows — стандартный Python с [python.org](https://www.python.org), галочка tcl/tk)
+- Для готового **`sc-unfollow.exe`** (Windows): ничего дополнительно устанавливать не нужно — Python уже встроен
+- Для запуска GUI из исходников: Python 3.10+ с tkinter (на Windows — стандартный Python с [python.org](https://www.python.org), галочка tcl/tk)
 - Для CLI: Node.js 18+ (зависимостей нет)
 
 ## 1. Получить Client ID и Client Secret
@@ -31,7 +32,16 @@ curl -fsSL https://raw.githubusercontent.com/soundcloud/api/master/scripts/sc-ap
 
 ## 2. Запуск GUI (Windows)
 
-Двойной клик по **`run.bat`** — откроется окно программы.
+### Вариант А — готовый exe (Python не нужен)
+
+1. Скачайте `sc-unfollow.exe` со страницы [Releases](https://github.com/rocksJS/sc-unfollow/releases/latest).
+2. Запустите двойным кликом (Windows может показать предупреждение SmartScreen для неподписанного exe — «Подробнее» → «Выполнить в любом случае»).
+
+### Вариант Б — из исходников
+
+Двойной клик по **`run.bat`** — он запустит `dist\sc-unfollow.exe` или `sc-unfollow.exe`, если они лежат рядом, иначе `pyw`/`py app.py`. Нужен установленный Python 3.10+ с tkinter.
+
+### Использование
 
 1. Вставьте **Client ID** в поле «Client ID».
 2. Скопируйте вывод `sc-api-auth` в буфер обмена и нажмите **«Вставить ключ из буфера»** — программа сама найдёт `client_id` и `client_secret` (поддерживаются строки `client_id=...` / `client_secret=...` и JSON) и заполнит оба поля. Либо впишите Client Secret вручную в поле «Ключ (Client Secret)».
@@ -88,15 +98,33 @@ sc-unfollow/
 ├─ gui.py             интерфейс tkinter (в стиле ghvault)
 ├─ core.py            OAuth 2.1 + PKCE, API-клиент, whitelist, разбор ключа
 ├─ config.py          настройки в %APPDATA%, шифрование секретов через DPAPI
-├─ run.bat            запуск GUI на Windows (двойной клик)
+├─ run.bat            запуск GUI на Windows: exe, иначе Python
+├─ build.bat          сборка sc-unfollow.exe через PyInstaller
+├─ docs/screenshot.png скриншот для README (демо-данные)
 ├─ auth.mjs           CLI: OAuth-вход
 ├─ unfollow.mjs       CLI: list / unfollow
 ├─ lib.mjs            CLI: токены, API-клиент с ретраями
 ├─ run-cli.bat        меню консольного варианта на Windows
 ├─ keep.txt           шаблон whitelist для CLI
 ├─ .env.example       шаблон настроек для CLI
+├─ LICENSE            MIT
 └─ package.json       npm-скрипты CLI (login, list, dry, unfollow)
 ```
+
+## Сборка exe
+
+```bat
+build.bat
+```
+
+Или вручную:
+
+```bat
+py -m pip install pyinstaller
+py -m PyInstaller --noconsole --onefile --name sc-unfollow app.py
+```
+
+Результат — `dist\sc-unfollow.exe` (один файл, Python внутри).
 
 ## Если что-то пошло не так
 
