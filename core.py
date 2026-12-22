@@ -263,12 +263,18 @@ class SoundCloudClient:
             raise SoundCloudError("Некорректный ответ /me")
         return data
 
-    def followings(
-        self, *, log: Log | None = None, cancelled: Callable[[], bool] | None = None
+    def _paginated_users(
+        self,
+        path: str,
+        what: str,
+        *,
+        log: Log | None = None,
+        cancelled: Callable[[], bool] | None = None,
     ) -> list[dict]:
+        """Загружает коллекцию пользователей с пагинацией (collection/next_href или массив)."""
         users: dict[str, dict] = {}
         limit = 200
-        next_url = f"/me/followings?limit={limit}&linked_partitioning=true"
+        next_url = f"{path}?limit={limit}&linked_partitioning=true"
         offset = 0
         seen_urls: set[str] = set()
 
@@ -281,11 +287,11 @@ class SoundCloudClient:
 
             status, body = self.request("GET", next_url, log=log, cancelled=cancelled)
             if status != 200:
-                raise SoundCloudError(f"Не удалось получить список подписок ({status}): {_error_text(body)}")
+                raise SoundCloudError(f"Не удалось получить {what} ({status}): {_error_text(body)}")
             try:
                 payload = json.loads(body)
             except ValueError as error:
-                raise SoundCloudError("Некорректный ответ со списком подписок") from error
+                raise SoundCloudError(f"Некорректный ответ: {what}") from error
 
             if isinstance(payload, list):
                 collection = payload
@@ -306,7 +312,7 @@ class SoundCloudClient:
                 if len(collection) < limit or len(users) == before:
                     break
                 offset += len(collection)
-                next_url = f"/me/followings?limit={limit}&offset={offset}"
+                next_url = f"{path}?limit={limit}&offset={offset}"
             else:
                 href = payload.get("next_href") if isinstance(payload, dict) else None
                 if not href:
@@ -314,6 +320,43 @@ class SoundCloudClient:
                 next_url = str(href)
 
         return list(users.values())
+
+    def followings(
+        self, *, log: Log | None = None, cancelled: Callable[[], bool] | None = None
+    ) -> list[dict]:
+        return self._paginated_users("/me/followings", "список подписок", log=log, cancelled=cancelled)
+
+    def related(
+        self,
+        user: dict,
+        *,
+        log: Log | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> list[dict]:
+        """Рекомендации пользователей для подписки: GET /users/{user_urn}/related."""
+        urn = user.get("urn") or user.get("id")
+        if not urn:
+            raise SoundCloudError("Не удалось определить URN аккаунта для рекомендаций")
+        encoded = urllib.parse.quote(str(urn), safe=":")
+        return self._paginated_users(
+            f"/users/{encoded}/related",
+            "рекомендации пользователей",
+            log=log,
+            cancelled=cancelled,
+        )
+
+    def follow(
+        self,
+        user: dict,
+        *,
+        log: Log | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> tuple[int, str]:
+        urn = user.get("urn") or user.get("id")
+        if not urn:
+            raise SoundCloudError("У пользователя нет id/urn")
+        encoded = urllib.parse.quote(str(urn), safe=":")
+        return self.request("PUT", f"/me/followings/{encoded}", log=log, cancelled=cancelled)
 
     def unfollow(
         self,
