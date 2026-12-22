@@ -1,10 +1,10 @@
-# sc-unfollow
+# SoundCloud Autofollow
 
-Отписка от всех подписок в SoundCloud через официальный API.
+Автоматическая подписка на рекомендованных исполнителей SoundCloud через официальный API.
 
 ![Вкладка «Подписки» — рекомендации](docs/screenshot.png)
 
-Скачать: [Soundcloud Unfollow](https://github.com/rocksJS/sc-unfollow/releases/latest)
+Скачать: [SoundCloud Autofollow](https://github.com/rocksJS/soundcloud-autofollow/releases/latest)
 
 *Вкладка «Подписки»: рекомендации пользователей, на которых можно подписаться.*
 
@@ -31,7 +31,7 @@
 На странице [Get an API key](https://developers.soundcloud.com/docs/api/register-app) описан рекомендуемый способ:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/soundcloud/api/master/scripts/sc-api-auth.mjs | node --input-type=module - --remote --name "My API App" --description "Unfollow my followings" --website "https://example.com"
+curl -fsSL https://raw.githubusercontent.com/soundcloud/api/master/scripts/sc-api-auth.mjs | node --input-type=module - --remote --name "SoundCloud Autofollow" --description "Auto-follow recommended artists" --website "https://example.com"
 ```
 
 Откройте выданную ссылку `https://secure.soundcloud.com/activate/...`, подтвердите доступ и скопируйте **Client ID** и **Client Secret** из терминала (или сразу скопируйте весь вывод).
@@ -42,7 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/soundcloud/api/master/scripts/sc-ap
 
 ### Вариант А — готовый exe (Python не нужен)
 
-1. Скачайте `sc-unfollow.exe` со страницы [Releases](https://github.com/rocksJS/sc-unfollow/releases/latest).
+1. Скачайте `sc-unfollow.exe` со страницы [Releases](https://github.com/rocksJS/soundcloud-autofollow/releases/latest).
 2. Запустите двойным кликом (Windows может показать предупреждение SmartScreen для неподписанного exe — «Подробнее» → «Выполнить в любом случае»).
 
 ### Вариант Б — из исходников
