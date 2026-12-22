@@ -4,7 +4,7 @@
 
 ![Интерфейс SoundCloud Unfollow](docs/screenshot.png)
 
-Скачать: [Get an API key](https://github.com/rocksJS/sc-unfollow/releases/download/v1.0.0/sc-unfollow.exe)
+Скачать: [Soundcloud Unfollow](https://github.com/rocksJS/sc-unfollow/releases/download/v1.0.0/sc-unfollow.exe)
 
 *На скриншоте — демонстрационные данные: вымышленные Client ID, ключ и аккаунт `demo_artist`.*
 
