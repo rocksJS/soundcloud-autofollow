@@ -1,0 +1,16 @@
+{
+  "name": "sc-unfollow",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SoundCloud: отписаться от всех подписок через официальный API",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "login": "node auth.mjs",
+    "list": "node unfollow.mjs list",
+    "dry": "node unfollow.mjs unfollow",
+    "unfollow": "node unfollow.mjs unfollow --apply"
+  }
+}
